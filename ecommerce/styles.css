@@ -1,0 +1,21 @@
+.grid ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+}
+.grid li {
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  padding: 12px;
+  text-align: center;
+}
+.grid img {
+  max-width: 100%;
+  height: auto;
+}
+
+body {
+  font-family:Verdana, Geneva, Tahoma, sans-serif;
+}

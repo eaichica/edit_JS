@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ecommerce</title>
+    <link rel="stylesheet" href="styles.css">
+    
+</head>
+
+<body>
+
+    <script>
+         
+       //1. Criar a lista (array) dentro da classe como uma propriedade do constructor
+        class Ecommerce {
+            constructor() {
+                this.productsList = [];
+                this.cart = [];
+            };
+
+        //2. Manipula a lista com métodos criados dentro da classe (métodos de array)
+
+            // addProduct: aceita um produto e o adicione à lista de produtos
+            addProduct(product) {
+                this.productsList.push(product);
+            };
+
+            /* setProductPrice:
+            Aceita 2 parametros: productId e price;
+            Deve actualizar o produto com o preço novo (price).*/
+           
+            setProductPrice(productId, price) {
+                /* a variável foundProduct é necessária pq o .find precisa retornar um valor da condição;
+                array.find(item => cond) */
+                const foundProductOnList = this.productsList.find (p => p.productId === productId);
+                if (foundProductOnList) {
+                    foundProductOnList.productPrice = price;
+                     return foundProductOnList;
+                } 
+                return null;
+            };
+
+            //getAllProducts: devolve a lista de todos os produtos;
+            getAllProducts(){
+                return this.productsList;
+            };
+        
+            //getAllProductsNames: devolve uma string com todos os nomes dos produtos, separados por ponto e virgula “;” ;
+            getAllProductsNames(){
+               return this.productsList.map(product => product.productTitle).join(";");
+            };
+            
+            //getProductById: aceita um id de produto e devolve esse produto;
+            getProductById(productId){
+                const ProductById = this.productsList.find(product => product.productId === productId)
+            };
+
+            /* getProductsByPrice:
+            aceita 2 parametros: initialPrice e finalPrice
+            Devolve os produtos que sejam iguais ou superiores a initialPrice e menores ou iguais a finalPrice;*/
+            getProductsByPrice(initialPrice, finalPrice) {
+                return this.productsList.filter (({productPrice}) => productPrice >= initialPrice && productPrice <= finalPrice)
+            };
+
+            //addProductToCart: aceita um produto e adiciona esse produto ao carrinho de compras OU INCREMENTA;
+            addProductToCart(product) {
+                const foundProductInCart = this.cart.find (p => p.productId === product.productId)
+                foundProductInCart ? foundProductInCart.quantity += product.quantity : this.cart.push(product);
+            };
+
+            //getCartTotalPrice: devolve a soma de todos os produtos do carrinho;
+            getCartTotalPrice(){
+                const cartTotalPrice = this.cart.reduce((sum, actual) =>
+                 sum + actual.productPrice, 0);
+                 return cartTotalPrice
+            };
+        };
+
+        const store = new Ecommerce();
+
+        //Faz load dos dados da API: 'https://fakestoreapi.com/products'
+        fetch('https://fakestoreapi.com/products')
+        .then ( response => response.json())
+        .then ( apiProducts => {
+            apiProducts.forEach(apiProduct => {
+                store.addProduct({
+                    productId: apiProduct.id,
+                    productName: apiProduct.title,
+                    productPrice: apiProduct.price,
+                    productImage: apiProduct.image
+                });
+            });
+            createGrid(store.getAllProducts())
+        })
+        .catch(error => console.error(error))
+        
+        //Criar dinamicamente uma grelha de produtos, utilizando o nome e imagem dos produtos carregados;
+
+        const createGrid = products => {
+
+        const gridDiv = document.createElement("div");
+        gridDiv.classList.add("grid"); //CSS
+        document.body.appendChild(gridDiv);
+
+        const gridUl = document.createElement("ul");
+        gridDiv.appendChild(gridUl);
+
+            products.forEach( product => {
+                
+                const gridLi = document.createElement("li");
+                gridUl.appendChild(gridLi);
+
+                const titleProduct = document.createElement("h4");
+                titleProduct.textContent = product.productName;
+                gridLi.appendChild(titleProduct);
+
+                const imgProduct = document.createElement("img");
+                imgProduct.src = product.productImage;
+                gridLi.appendChild(imgProduct);
+
+                //Adicionalmente, a cada produto deve ser gerado um botão com o texto “Add to cart”
+
+                const addButton = document.createElement("button");
+                addButton.textContent = "Add to cart";
+                addButton.addEventListener ("click", () => {
+                    store.addProductToCart({
+                        userId: 1,
+                        date: new Date().toISOString(),
+                        productId: product.productId,
+                        quantity: 1
+                    });
+                    console.log("cart status", store.cart);
+                });
+                gridLi.appendChild(addButton);
+            });       
+        };
+        
+        fetch("https://fakestoreapi.com/carts", {
+            method: "POST",
+            body: JSON.stringify({
+                userId: 1,
+                date: new Date().toISOString(),
+                products: store.cart.map(item => ({
+                    productId: item.productId,
+                    quantity: item.quantity
+                }))
+            }),
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => response.json())
+        .then(data => console.log("Sent to endpoint:", data))
+        .catch(error => console.error(error));
+        
+        
+    </script>
+</body>
+</html>
